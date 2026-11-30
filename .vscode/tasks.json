@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start scrcpy",
+      "type": "shell",
+      "command": "scrcpy --always-on-top",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
