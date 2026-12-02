@@ -1,10 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cache/dashboard_cache.dart';
 import 'router.dart';
 import 'theme.dart';
 
-void main() => runApp(const ProviderScope(child: DashboardApp()));
+Future<void> main() async {
+  // Opens the local cache (Hive) before the first screen needs it.
+  await DashboardCache.open();
+  runApp(const ProviderScope(child: DashboardApp()));
+}
 
 class DashboardApp extends ConsumerWidget {
   const DashboardApp({super.key});

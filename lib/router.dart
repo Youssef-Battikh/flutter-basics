@@ -6,7 +6,6 @@ import 'app_routes.dart';
 import 'dashboard_page.dart';
 import 'login_page.dart';
 import 'models/auth_state.dart';
-import 'models/server.dart';
 import 'pin_page.dart';
 import 'providers/auth_provider.dart';
 
@@ -34,14 +33,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) =>
             const NoTransitionPage<void>(child: DashboardPage()),
       ),
+      // The list of servers now comes from the API, so the router cannot know
+      // the names. DashboardPage sends an unknown name back to `/` once the
+      // data is loaded.
       GoRoute(
         path: AppRoutes.serverPattern,
-        // An unknown server name goes back to the dashboard.
-        redirect: (context, state) {
-          final name = state.pathParameters['name'];
-          final known = mockServers.any((server) => server.name == name);
-          return known ? null : AppRoutes.home;
-        },
         pageBuilder: (context, state) => NoTransitionPage<void>(
           child: DashboardPage(selectedServer: state.pathParameters['name']),
         ),

@@ -44,59 +44,69 @@ class _PinPageState extends ConsumerState<PinPage> {
     if (!accepted && mounted) setState(() => _pin = '');
   }
 
+  void _cancel() => ref.read(authProvider.notifier).cancelPin();
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final error = auth.error;
 
-    return AuthShell(
-      title: 'Two-step verification',
-      subtitle:
-          'Password accepted. Enter your ${AuthService.pinLength}-digit PIN.',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PinDisplay(
-            length: AuthService.pinLength,
-            filled: _pin.length,
-            hasError: error != null && _pin.isEmpty,
-          ),
-          if (error != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            AuthMessage(error),
-          ],
-          const SizedBox(height: AppSpacing.lg),
-          PinKeypad(
-            enabled: !auth.isBusy,
-            onDigit: _addDigit,
-            onBackspace: _removeDigit,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          AuthButton(
-            label: auth.isBusy ? 'Verifying...' : 'Confirm',
-            isBusy: auth.isBusy,
-            onPressed: _pin.length == AuthService.pinLength ? _confirm : null,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            height: 48,
-            child: TextButton(
-              onPressed: auth.isBusy
-                  ? null
-                  : () => ref.read(authProvider.notifier).cancelPin(),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
-              ),
-              child: const Text('Back to sign in'),
+    // /pin is reached by a redirect, so it is the only page in the stack: the
+    // Android back button would close the app. Catch it and go back to the
+    // login page through the state instead (cancelPin ignores it while busy).
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _cancel();
+      },
+      child: AuthShell(
+        title: 'Two-step verification',
+        subtitle:
+            'Password accepted. Enter your ${AuthService.pinLength}-digit PIN.',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PinDisplay(
+              length: AuthService.pinLength,
+              filled: _pin.length,
+              hasError: error != null && _pin.isEmpty,
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          const Text(
-            'Demo PIN: ${AuthService.demoPin}',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-          ),
-        ],
+            if (error != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              AuthMessage(error),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            PinKeypad(
+              enabled: !auth.isBusy,
+              onDigit: _addDigit,
+              onBackspace: _removeDigit,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AuthButton(
+              label: auth.isBusy ? 'Verifying...' : 'Confirm',
+              isBusy: auth.isBusy,
+              onPressed:
+                  _pin.length == AuthService.pinLength ? _confirm : null,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              height: 48,
+              child: TextButton(
+                onPressed: auth.isBusy ? null : _cancel,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary,
+                ),
+                child: const Text('Back to sign in'),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            const Text(
+              'Demo PIN: ${AuthService.demoPin}',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
+          ],
+        ),
       ),
     );
   }

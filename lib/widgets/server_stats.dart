@@ -4,40 +4,50 @@ import '../models/server.dart';
 import '../theme.dart';
 import 'status_indicator.dart';
 
-/// Body of the server summary card: three equal columns (Row of Expanded),
-/// each with a small label above a big value: Status, CPU, GPU.
+/// Body of the server summary card: three equal cells (Expanded), each with a
+/// small label above a big value: Status, CPU, GPU.
+///
+/// [direction] horizontal puts the cells in a Row (normal height), vertical in
+/// a Column (short and wide screens, see ServerDetail).
 class ServerStats extends StatelessWidget {
-  const ServerStats({super.key, required this.server});
+  const ServerStats({
+    super.key,
+    required this.server,
+    this.direction = Axis.horizontal,
+  });
 
   final Server server;
+  final Axis direction;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _Stat(
-            label: 'Status',
-            value: _statusText(server.status),
-            color: server.status.color,
-          ),
+    final cells = [
+      Expanded(
+        child: _Stat(
+          label: 'Status',
+          value: _statusText(server.status),
+          color: server.status.color,
         ),
-        Expanded(
-          child: _Stat(
-            label: 'CPU',
-            value: _percent(server.cpu),
-            color: AppColors.cpu,
-          ),
+      ),
+      Expanded(
+        child: _Stat(
+          label: 'CPU',
+          value: _percent(server.cpu),
+          color: AppColors.cpu,
         ),
-        Expanded(
-          child: _Stat(
-            label: 'GPU',
-            value: _percent(server.gpu),
-            color: AppColors.gpu,
-          ),
+      ),
+      Expanded(
+        child: _Stat(
+          label: 'GPU',
+          value: _percent(server.gpu),
+          color: AppColors.gpu,
         ),
-      ],
-    );
+      ),
+    ];
+
+    return direction == Axis.horizontal
+        ? Row(children: cells)
+        : Column(children: cells);
   }
 
   static String _percent(double value) => '${(value * 100).round()}%';

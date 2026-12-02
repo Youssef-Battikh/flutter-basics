@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_routes.dart';
 import 'models/alert.dart';
 import 'models/dashboard_data.dart';
+import 'models/dashboard_state.dart';
 import 'models/server.dart';
 import 'models/usage_sample.dart';
 import 'providers/dashboard_provider.dart';
@@ -13,6 +14,7 @@ import 'widgets/alert_tile.dart';
 import 'widgets/dash_card.dart';
 import 'widgets/divided_list.dart';
 import 'widgets/header_icon_button.dart';
+import 'widgets/local_data_banner.dart';
 import 'widgets/logout_button.dart';
 import 'widgets/server_detail.dart';
 import 'widgets/server_tile.dart';
@@ -21,12 +23,16 @@ import 'widgets/usage_graph.dart';
 
 /// Dashboard shell. Structure is built only with Row, Column, Expanded and Stack.
 ///
-/// Phone  (< 600 px wide): header, then three cards stacked in one Column.
-///   With a server selected: header (with a back arrow), then that server's
-///   detail instead of the three cards.
-/// Tablet (>= 600 px wide): header, then a Row with
+/// Every size: header (with the connection status), then, while the API
+/// cannot be reached, the "local data" banner, then the body.
+///
+/// Phone  (< 600 px wide): three cards stacked in one Column.
+///   With a server selected: that server's detail instead of the three cards.
+/// Tablet (>= 600 px wide): a Row with
 ///   left  Column: servers + alerts
 ///   right: CPU / GPU graphs, or the detail of the selected server.
+/// No data at all (first start, server unreachable, nothing saved): a message
+/// instead of the cards.
 ///
 /// The data comes from [dashboardProvider]. The selected server comes from the
 /// route (`/servers/:name`), so the back button and the back arrow both just go
@@ -39,9 +45,18 @@ class DashboardPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(dashboardProvider);
+    final dashboard = ref.watch(dashboardProvider);
+    final data = dashboard.data;
     final name = selectedServer;
     final selected = name == null ? null : data.serverNamed(name);
+
+    // The router cannot check server names any more (they come from the API):
+    // once the data is there, an unknown name goes back to the dashboard.
+    if (name != null && selected == null && !data.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.go(AppRoutes.home);
+      });
+    }
 
     return PopScope(
       // With a server open, the system back button closes it instead of
@@ -58,20 +73,33 @@ class DashboardPage extends ConsumerWidget {
             child: Column(
               children: [
                 _Header(
+                  source: dashboard.source,
                   onBack: selected == null
                       ? null
                       : () => context.go(AppRoutes.home),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      if (constraints.maxWidth >= AppBreakpoints.tablet) {
-                        return _TabletLayout(data: data, selected: selected);
-                      }
-                      return _PhoneLayout(data: data, selected: selected);
-                    },
+                if (dashboard.isLocal) ...[
+                  LocalDataBanner(
+                    savedAt: dashboard.savedAt,
+                    reason: dashboard.error,
                   ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                Expanded(
+                  child: data.isEmpty
+                      ? _NoData(source: dashboard.source, error: dashboard.error)
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            if (constraints.maxWidth >= AppBreakpoints.tablet) {
+                              return _TabletLayout(
+                                data: data,
+                                selected: selected,
+                              );
+                            }
+                            return _PhoneLayout(data: data, selected: selected);
+                          },
+                        ),
                 ),
               ],
             ),
@@ -83,7 +111,9 @@ class DashboardPage extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({this.onBack});
+  const _Header({required this.source, this.onBack});
+
+  final DataSource source;
 
   /// Shows a back arrow before the title when not null.
   final VoidCallback? onBack;
@@ -91,6 +121,12 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onBack = this.onBack;
+    final (level, label) = switch (source) {
+      DataSource.live => (StatusLevel.ok, 'Live'),
+      DataSource.connecting => (StatusLevel.warning, 'Connecting'),
+      DataSource.local => (StatusLevel.warning, 'Offline'),
+      DataSource.unavailable => (StatusLevel.critical, 'Offline'),
+    };
 
     return SizedBox(
       height: 40,
@@ -116,15 +152,81 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
-          const StatusIndicator(level: StatusLevel.ok),
+          StatusIndicator(level: level),
           const SizedBox(width: AppSpacing.sm),
-          const Text(
-            'Online',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           const LogoutButton(),
         ],
+      ),
+    );
+  }
+}
+
+/// Body when there is nothing to show: the first request is still running, or
+/// it failed and nothing is saved on the device.
+class _NoData extends StatelessWidget {
+  const _NoData({required this.source, this.error});
+
+  final DataSource source;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final connecting = source == DataSource.connecting;
+    final error = this.error;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 32,
+              height: 32,
+              child: connecting
+                  ? const CircularProgressIndicator(
+                      strokeWidth: 3,
+                      color: AppColors.accent,
+                    )
+                  : const Icon(
+                      Icons.cloud_off,
+                      size: 32,
+                      color: AppColors.critical,
+                    ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              connecting ? 'Connecting to the server...' : 'No data available',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (!connecting) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                '${error ?? 'The server cannot be reached'}. '
+                'No data is saved on this device yet. '
+                'Retrying every $usageIntervalSeconds s.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
