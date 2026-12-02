@@ -1,5 +1,5 @@
 name: test_app
-description: "A bare-bones Flutter demo of state management, gestures and forms."
+description: "Admin dashboard showing virtual server state, alerts and simulated CPU/GPU graphs."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -12,8 +12,6 @@ dependencies:
   material_ui: ^1.1.0
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   flutter_lints: ^6.0.0
 
 flutter:
