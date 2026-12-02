@@ -1,16 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'dashboard_page.dart';
+import 'router.dart';
 import 'theme.dart';
 
-void main() => runApp(const DashboardApp());
+void main() => runApp(const ProviderScope(child: DashboardApp()));
 
-class DashboardApp extends StatelessWidget {
+class DashboardApp extends ConsumerWidget {
   const DashboardApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
+    return MaterialApp.router(
       title: 'Server Dashboard',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -22,7 +25,7 @@ class DashboardApp extends StatelessWidget {
         maxScaleFactor: maxTextScale,
         child: child!,
       ),
-      home: const DashboardPage(),
+      routerConfig: router,
     );
   }
 }

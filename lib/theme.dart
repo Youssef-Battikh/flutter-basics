@@ -16,6 +16,10 @@ class AppColors {
   static const Color cpu = Color(0xFF58A6FF);
   static const Color gpu = Color(0xFFD2A8FF);
   static const Color grid = Color(0xFF242D3A);
+
+  // Accent of the login / PIN screens: primary button, focus, card bar.
+  static const Color accent = Color(0xFF58A6FF);
+  static const Color onAccent = Color(0xFF0F1419);
 }
 
 /// Spacing scale. Use these everywhere so the layout stays consistent.

@@ -10,6 +10,7 @@ import 'theme.dart';
 import 'widgets/alert_tile.dart';
 import 'widgets/dash_card.dart';
 import 'widgets/divided_list.dart';
+import 'widgets/logout_button.dart';
 import 'widgets/server_tile.dart';
 import 'widgets/status_indicator.dart';
 import 'widgets/usage_graph.dart';
@@ -117,6 +118,8 @@ class _Header extends StatelessWidget {
             'Online',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
           ),
+          SizedBox(width: AppSpacing.md),
+          LogoutButton(),
         ],
       ),
     );
