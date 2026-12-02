@@ -9,11 +9,11 @@ import 'widgets/usage_bar.dart';
 /// Fake live data for the whole dashboard. Plain Dart, no widgets.
 ///
 /// Call [step] once per tick (every [usageIntervalSeconds] seconds). Each tick:
-/// - every server CPU drifts a little around its starting value, and its
-///   status follows [levelForUsage];
-/// - the GPU drifts around 50 %;
+/// - every server CPU and GPU drift a little around their starting values,
+///   and the status follows the CPU through [levelForUsage];
 /// - one new chart sample is added and the oldest one is dropped
-///   (CPU = average of the servers);
+///   (CPU and GPU = average of the servers); each server also keeps its own
+///   history, with the same window, for its detail page;
 /// - an alert is raised when a server gets worse (ok -> warning -> critical).
 class DashboardSimulation {
   DashboardSimulation({Random? random}) : _random = random ?? Random() {
@@ -55,20 +55,31 @@ class DashboardSimulation {
 
   final Random _random;
 
-  /// Each server drifts back toward its starting CPU value.
-  final Map<String, double> _targets = {
+  /// Each server drifts back toward its starting CPU and GPU values.
+  final Map<String, double> _cpuTargets = {
     for (final server in mockServers) server.name: server.cpu,
+  };
+  final Map<String, double> _gpuTargets = {
+    for (final server in mockServers) server.name: server.gpu,
   };
 
   List<Server> _servers = mockServers;
-  double _gpu = 0.35;
   final List<UsageSample> _samples = [];
+
+  /// Own samples of every server, oldest first, by server name.
+  final Map<String, List<UsageSample>> _history = {
+    for (final server in mockServers) server.name: <UsageSample>[],
+  };
   final List<_AlertRecord> _records = [];
 
   List<Server> get servers => _servers;
 
   /// Oldest first, at most [windowSize] items.
   List<UsageSample> get samples => _samples;
+
+  /// Oldest first, at most [windowSize] items. Empty for an unknown server.
+  List<UsageSample> historyOf(String serverName) =>
+      _history[serverName] ?? const [];
 
   /// Newest first, with the age text computed at the time of the call.
   List<Alert> get alerts {
@@ -94,13 +105,19 @@ class DashboardSimulation {
 
   void _advanceLoad() {
     _servers = [for (final server in _servers) _nextServer(server)];
-    _gpu = _walk(_gpu, 0.5, 0.16);
   }
 
   Server _nextServer(Server server) {
-    final target = _targets[server.name] ?? server.cpu;
-    final cpu = _walk(server.cpu, target, 0.12);
-    return Server(name: server.name, status: levelForUsage(cpu), cpu: cpu);
+    final cpuTarget = _cpuTargets[server.name] ?? server.cpu;
+    final gpuTarget = _gpuTargets[server.name] ?? server.gpu;
+    final cpu = _walk(server.cpu, cpuTarget, 0.12);
+    final gpu = _walk(server.gpu, gpuTarget, 0.2);
+    return Server(
+      name: server.name,
+      status: levelForUsage(cpu),
+      cpu: cpu,
+      gpu: gpu,
+    );
   }
 
   /// One step of a random walk that is pulled back toward [target].
@@ -112,12 +129,22 @@ class DashboardSimulation {
   }
 
   void _recordSample() {
+    final count = _servers.length;
     final cpu =
-        _servers.fold<double>(0, (sum, server) => sum + server.cpu) /
-        _servers.length;
-    _samples.add(UsageSample(cpu: cpu, gpu: _gpu));
+        _servers.fold<double>(0, (sum, server) => sum + server.cpu) / count;
+    final gpu =
+        _servers.fold<double>(0, (sum, server) => sum + server.gpu) / count;
+    _samples.add(UsageSample(cpu: cpu, gpu: gpu));
     if (_samples.length > windowSize) {
       _samples.removeAt(0);
+    }
+
+    for (final server in _servers) {
+      final history = _history[server.name]!;
+      history.add(UsageSample(cpu: server.cpu, gpu: server.gpu));
+      if (history.length > windowSize) {
+        history.removeAt(0);
+      }
     }
   }
 

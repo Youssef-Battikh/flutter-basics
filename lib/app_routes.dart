@@ -1,0 +1,12 @@
+/// Paths of the app, in one place.
+class AppRoutes {
+  static const String home = '/';
+  static const String login = '/login';
+  static const String pin = '/pin';
+
+  /// Dashboard with one server selected. `:name` is the server name.
+  static const String serverPattern = '/servers/:name';
+
+  static String serverPath(String name) =>
+      '/servers/${Uri.encodeComponent(name)}';
+}

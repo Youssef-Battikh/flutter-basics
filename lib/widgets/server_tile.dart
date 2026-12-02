@@ -7,48 +7,65 @@ import 'usage_bar.dart';
 
 /// One row of the server list:
 /// [status light] [name .......] [CPU bar] [CPU %]
+///
+/// Tapping it calls [onTap]. The selected row has a darker background. The
+/// Material around the row is there so the tap ripple is drawn on top of the
+/// card, not underneath it.
 class ServerTile extends StatelessWidget {
-  const ServerTile({super.key, required this.server});
+  const ServerTile({
+    super.key,
+    required this.server,
+    this.onTap,
+    this.isSelected = false,
+  });
 
   final Server server;
+  final VoidCallback? onTap;
+  final bool isSelected;
 
   static const double height = 44;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      child: Row(
-        children: [
-          const SizedBox(width: AppSpacing.md),
-          StatusIndicator(level: server.status),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Text(
-              server.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 14,
+    return Material(
+      color: isSelected ? AppColors.background : const Color(0x00000000),
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: height,
+          child: Row(
+            children: [
+              const SizedBox(width: AppSpacing.md),
+              StatusIndicator(level: server.status),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  server.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                  ),
+                ),
               ),
-            ),
-          ),
-          UsageBar(value: server.cpu),
-          const SizedBox(width: AppSpacing.sm),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 40),
-            child: Text(
-              '${(server.cpu * 100).round()}%',
-              textAlign: TextAlign.right,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 13,
+              UsageBar(value: server.cpu),
+              const SizedBox(width: AppSpacing.sm),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 40),
+                child: Text(
+                  '${(server.cpu * 100).round()}%',
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: AppSpacing.md),
+            ],
           ),
-          const SizedBox(width: AppSpacing.md),
-        ],
+        ),
       ),
     );
   }
