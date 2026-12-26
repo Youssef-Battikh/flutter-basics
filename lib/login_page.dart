@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'auth_service.dart';
+import 'app_routes.dart';
 import 'providers/auth_provider.dart';
 import 'theme.dart';
 import 'widgets/auth_button.dart';
@@ -37,10 +38,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         .login(_username.text.trim(), _password.text);
   }
 
+  void _openRegistration() {
+    ref.read(authProvider.notifier).clearError();
+    context.go(AppRoutes.register);
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final error = auth.error;
+    final noAccount = ref.watch(hasAccountProvider).value == false;
 
     return AuthShell(
       title: 'Sign in',
@@ -73,13 +80,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             isBusy: auth.isBusy,
             onPressed: _submit,
           ),
-          const SizedBox(height: AppSpacing.md),
-          const Text(
-            'Demo account: ${AuthService.demoUsername} / '
-            '${AuthService.demoPassword}',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-          ),
+          if (noAccount) ...[
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              height: 48,
+              child: TextButton(
+                onPressed: auth.isBusy ? null : _openRegistration,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary,
+                ),
+                child: const Text('Create the administrator account'),
+              ),
+            ),
+          ],
         ],
       ),
     );

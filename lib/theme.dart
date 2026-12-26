@@ -20,6 +20,9 @@ class AppColors {
   // Accent of the login / PIN screens: primary button, focus, card bar.
   static const Color accent = Color(0xFF58A6FF);
   static const Color onAccent = Color(0xFF0F1419);
+
+  // A QR code must stay dark on white to be scanned.
+  static const Color qrBackground = Color(0xFFFFFFFF);
 }
 
 /// Spacing scale. Use these everywhere so the layout stays consistent.

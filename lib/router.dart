@@ -8,6 +8,8 @@ import 'login_page.dart';
 import 'models/auth_state.dart';
 import 'pin_page.dart';
 import 'providers/auth_provider.dart';
+import 'register_page.dart';
+import 'setup_page.dart';
 
 /// The router listens to the auth state: every time the status changes,
 /// GoRouter runs [_guard] again and moves the user if needed. That single rule
@@ -50,6 +52,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.pin,
         builder: (context, state) => const PinPage(),
       ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.setup,
+        builder: (context, state) => const SetupPage(),
+      ),
     ],
   );
 
@@ -62,14 +72,21 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// Returns where the user must go instead of [location], or null to stay.
 String? _guard(AuthStatus status, String location) {
+  final onSignedOutPage =
+      location == AppRoutes.login || location == AppRoutes.register;
+
   switch (status) {
     case AuthStatus.signedOut:
-      return location == AppRoutes.login ? null : AppRoutes.login;
+      return onSignedOutPage ? null : AppRoutes.login;
+    case AuthStatus.awaitingSetup:
+      return location == AppRoutes.setup ? null : AppRoutes.setup;
     case AuthStatus.awaitingPin:
       return location == AppRoutes.pin ? null : AppRoutes.pin;
     case AuthStatus.authenticated:
       final onAuthPage =
-          location == AppRoutes.login || location == AppRoutes.pin;
+          onSignedOutPage ||
+          location == AppRoutes.setup ||
+          location == AppRoutes.pin;
       return onAuthPage ? AppRoutes.home : null;
   }
 }

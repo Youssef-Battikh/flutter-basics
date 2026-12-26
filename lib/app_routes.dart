@@ -3,6 +3,8 @@ class AppRoutes {
   static const String home = '/';
   static const String login = '/login';
   static const String pin = '/pin';
+  static const String register = '/register';
+  static const String setup = '/setup';
 
   /// Dashboard with one server selected. `:name` is the server name.
   static const String serverPattern = '/servers/:name';
