@@ -28,7 +28,7 @@ class ServerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isSelected ? AppColors.background : const Color(0x00000000),
+      color: isSelected ? context.colors.background : const Color(0x00000000),
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
@@ -43,8 +43,8 @@ class ServerTile extends StatelessWidget {
                   server.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 14,
                   ),
                 ),
@@ -56,8 +56,8 @@ class ServerTile extends StatelessWidget {
                 child: Text(
                   '${(server.cpu * 100).round()}%',
                   textAlign: TextAlign.right,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
                     fontSize: 13,
                   ),
                 ),

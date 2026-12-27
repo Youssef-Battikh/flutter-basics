@@ -98,7 +98,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               child: TextButton(
                 onPressed: auth.isBusy ? null : _back,
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
+                  foregroundColor: context.colors.textSecondary,
                 ),
                 child: const Text('Back to sign in'),
               ),

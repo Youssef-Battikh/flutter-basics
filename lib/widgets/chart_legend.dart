@@ -19,10 +19,7 @@ class ChartLegend extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Text(
             line.label,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
           ),
           const SizedBox(width: AppSpacing.md),
         ],

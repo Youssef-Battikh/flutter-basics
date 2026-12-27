@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start scrcpy",
+      "type": "shell",
+      "command": "scrcpy --always-on-top",
+      "options": {
+        // Use the same adb as the SDK, so scrcpy does not wipe the port forwarding.
+        "env": { "ADB": "${env:LOCALAPPDATA}\\Android\\sdk\\platform-tools\\adb.exe" }
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^(__none__)(__none__)$", "file": 1, "message": 2 },
+        "background": { "activeOnStart": true, "beginsPattern": "__none__", "endsPattern": "." }
+      }
+    },
+    {
+      "label": "mock server",
+      "type": "shell",
+      "command": "dart run server/mock_server.dart",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^(__none__)(__none__)$", "file": 1, "message": 2 },
+        "background": { "activeOnStart": true, "beginsPattern": "__none__", "endsPattern": "." }
+      }
+    },
+    {
+      "label": "adb reverse",
+      "type": "process",
+      "command": "${env:LOCALAPPDATA}\\Android\\sdk\\platform-tools\\adb.exe",
+      "args": ["reverse", "tcp:8080", "tcp:8080"],
+      "problemMatcher": []
+    },
+    {
+      "label": "before debug",
+      "dependsOn": ["Start scrcpy", "mock server", "adb reverse"],
+      "problemMatcher": []
+    }
+  ]
+}

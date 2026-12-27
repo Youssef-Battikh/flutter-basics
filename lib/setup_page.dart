@@ -68,8 +68,8 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             SelectableText(
               _grouped(key),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontFamily: 'monospace',
                 fontSize: 16,
               ),
@@ -79,7 +79,9 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               height: 48,
               child: TextButton(
                 onPressed: () => _copy(key),
-                style: TextButton.styleFrom(foregroundColor: AppColors.accent),
+                style: TextButton.styleFrom(
+                  foregroundColor: context.colors.accent,
+                ),
                 child: Text(_copied ? 'Key copied' : 'Copy key'),
               ),
             ),
@@ -98,7 +100,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               child: TextButton(
                 onPressed: _cancel,
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
+                  foregroundColor: context.colors.textSecondary,
                 ),
                 child: const Text('Cancel'),
               ),

@@ -120,10 +120,10 @@ class _NoAlerts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Text(
         'No alerts for this server',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+        style: TextStyle(color: context.colors.textSecondary, fontSize: 14),
       ),
     );
   }

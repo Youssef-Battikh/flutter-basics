@@ -30,24 +30,26 @@ class UsageBar extends StatelessWidget {
       size: Size(width, height),
       painter: _UsageBarPainter(
         value.clamp(0.0, 1.0).toDouble(),
-        levelForUsage(value).color,
+        levelForUsage(value).colorOf(context.colors),
+        context.colors.border,
       ),
     );
   }
 }
 
 class _UsageBarPainter extends CustomPainter {
-  _UsageBarPainter(this.value, this.color);
+  _UsageBarPainter(this.value, this.color, this.trackColor);
 
   final double value;
   final Color color;
+  final Color trackColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final radius = Radius.circular(size.height / 2);
 
     final track = RRect.fromRectAndRadius(Offset.zero & size, radius);
-    canvas.drawRRect(track, Paint()..color = AppColors.border);
+    canvas.drawRRect(track, Paint()..color = trackColor);
 
     final fill = RRect.fromRectAndRadius(
       Rect.fromLTWH(0, 0, size.width * value, size.height),
@@ -58,5 +60,7 @@ class _UsageBarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_UsageBarPainter oldDelegate) =>
-      oldDelegate.value != value || oldDelegate.color != color;
+      oldDelegate.value != value ||
+      oldDelegate.color != color ||
+      oldDelegate.trackColor != trackColor;
 }

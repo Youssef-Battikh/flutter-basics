@@ -19,9 +19,6 @@ class LocalDataBanner extends StatelessWidget {
 
   static const double height = 40;
 
-  /// The warning color at 12 % opacity.
-  static const Color _background = Color(0x1FD29922);
-
   @override
   Widget build(BuildContext context) {
     final line = snapToPixels(context, 1);
@@ -31,23 +28,24 @@ class LocalDataBanner extends StatelessWidget {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: _background,
+        // The warning color at 12 % opacity.
+        color: context.colors.warning.withAlpha(31),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.warning, width: line),
+        border: Border.all(color: context.colors.warning, width: line),
       ),
       child: Row(
         children: [
           const SizedBox(width: AppSpacing.md),
-          const Icon(Icons.cloud_off, size: 18, color: AppColors.warning),
+          Icon(Icons.cloud_off, size: 18, color: context.colors.warning),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text.rich(
               TextSpan(
                 children: [
-                  const TextSpan(
+                  TextSpan(
                     text: 'Offline - local data',
                     style: TextStyle(
-                      color: AppColors.warning,
+                      color: context.colors.warning,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -58,8 +56,8 @@ class LocalDataBanner extends StatelessWidget {
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.colors.textSecondary,
                 fontSize: 13,
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'theme_toggle_button.dart';
 
 /// Page frame shared by the login and PIN screens.
 ///
@@ -30,7 +31,7 @@ class AuthShell extends StatelessWidget {
     final accent = snapToPixels(context, accentWidth);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -39,9 +40,9 @@ class AuthShell extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: maxCardWidth),
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: context.colors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border, width: line),
+                  border: Border.all(color: context.colors.border, width: line),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
@@ -52,19 +53,24 @@ class AuthShell extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
+                          // The right padding keeps the title clear of the
+                          // theme button.
+                          Padding(
+                            padding: const EdgeInsets.only(right: 40),
+                            child: Text(
+                              title,
+                              style: TextStyle(
+                                color: context.colors.textPrimary,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             subtitle,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
+                            style: TextStyle(
+                              color: context.colors.textSecondary,
                               fontSize: 14,
                             ),
                           ),
@@ -78,7 +84,16 @@ class AuthShell extends StatelessWidget {
                       top: 0,
                       bottom: 0,
                       width: accent,
-                      child: const ColoredBox(color: AppColors.accent),
+                      child: ColoredBox(color: context.colors.accent),
+                    ),
+                    const Positioned(
+                      top: AppSpacing.md,
+                      right: AppSpacing.md,
+                      // Lets the tap ripple show on top of the card.
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ThemeToggleButton(),
+                      ),
                     ),
                   ],
                 ),

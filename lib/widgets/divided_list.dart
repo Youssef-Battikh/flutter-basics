@@ -19,7 +19,7 @@ class DividedList extends StatelessWidget {
       itemCount: children.length,
       itemBuilder: (context, index) => children[index],
       separatorBuilder: (context, index) =>
-          Container(height: line, color: AppColors.border),
+          Container(height: line, color: context.colors.border),
     );
   }
 }

@@ -56,16 +56,16 @@ class _PinBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderColor = hasError
-        ? AppColors.critical
+        ? context.colors.critical
         : isNext
-        ? AppColors.accent
-        : AppColors.border;
+        ? context.colors.accent
+        : context.colors.border;
 
     return Container(
       height: PinDisplay.boxHeight,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: context.colors.background,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: borderColor, width: line),
       ),
@@ -73,8 +73,8 @@ class _PinBox extends StatelessWidget {
           ? Container(
               width: 12,
               height: 12,
-              decoration: const BoxDecoration(
-                color: AppColors.textPrimary,
+              decoration: BoxDecoration(
+                color: context.colors.textPrimary,
                 shape: BoxShape.circle,
               ),
             )

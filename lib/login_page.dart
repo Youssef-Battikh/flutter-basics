@@ -87,7 +87,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               child: TextButton(
                 onPressed: auth.isBusy ? null : _openRegistration,
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
+                  foregroundColor: context.colors.textSecondary,
                 ),
                 child: const Text('Create the administrator account'),
               ),

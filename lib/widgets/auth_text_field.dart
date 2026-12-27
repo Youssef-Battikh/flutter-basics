@@ -35,8 +35,8 @@ class AuthTextField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
+          style: TextStyle(
+            color: context.colors.textSecondary,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -50,23 +50,23 @@ class AuthTextField extends StatelessWidget {
           enableSuggestions: !obscureText,
           textInputAction: textInputAction,
           onSubmitted: onSubmitted,
-          cursorColor: AppColors.accent,
+          cursorColor: context.colors.accent,
           // Line height 20 + vertical padding 2 x 14 = exactly 48 px.
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.colors.textPrimary,
             fontSize: 16,
             height: 20 / 16,
           ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: AppColors.background,
+            fillColor: context.colors.background,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 14,
             ),
-            enabledBorder: border(AppColors.border),
-            disabledBorder: border(AppColors.border),
-            focusedBorder: border(AppColors.accent),
+            enabledBorder: border(context.colors.border),
+            disabledBorder: border(context.colors.border),
+            focusedBorder: border(context.colors.accent),
           ),
         ),
       ],

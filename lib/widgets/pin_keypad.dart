@@ -92,15 +92,15 @@ class _PinKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final line = snapToPixels(context, 1);
     final color = onTap == null
-        ? AppColors.textSecondary
-        : AppColors.textPrimary;
+        ? context.colors.textSecondary
+        : context.colors.textPrimary;
 
     return Material(
-      color: AppColors.background,
+      color: context.colors.background,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: AppColors.border, width: line),
+        side: BorderSide(color: context.colors.border, width: line),
       ),
       child: InkWell(
         onTap: onTap,

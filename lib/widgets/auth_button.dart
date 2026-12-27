@@ -23,10 +23,10 @@ class AuthButton extends StatelessWidget {
       child: FilledButton(
         onPressed: isBusy ? null : onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: AppColors.onAccent,
-          disabledBackgroundColor: AppColors.border,
-          disabledForegroundColor: AppColors.textSecondary,
+          backgroundColor: context.colors.accent,
+          foregroundColor: context.colors.onAccent,
+          disabledBackgroundColor: context.colors.border,
+          disabledForegroundColor: context.colors.textSecondary,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
@@ -34,12 +34,12 @@ class AuthButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isBusy) ...[
-              const SizedBox(
+              SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),

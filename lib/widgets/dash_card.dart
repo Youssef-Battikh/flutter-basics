@@ -30,9 +30,9 @@ class DashCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border, width: line),
+        border: Border.all(color: context.colors.border, width: line),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -50,8 +50,8 @@ class DashCard extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.colors.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -62,7 +62,7 @@ class DashCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(height: line, color: AppColors.border),
+              Container(height: line, color: context.colors.border),
               Expanded(child: child),
             ],
           ),
@@ -72,7 +72,7 @@ class DashCard extends StatelessWidget {
               top: 0,
               bottom: 0,
               width: accent,
-              child: ColoredBox(color: status.color),
+              child: ColoredBox(color: status.colorOf(context.colors)),
             ),
         ],
       ),

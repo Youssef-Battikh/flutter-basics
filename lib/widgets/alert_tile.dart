@@ -31,8 +31,8 @@ class AlertTile extends StatelessWidget {
                   alert.message,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.colors.textPrimary,
                     fontSize: 14,
                   ),
                 ),
@@ -41,8 +41,8 @@ class AlertTile extends StatelessWidget {
                   '${alert.server} · ${alert.time}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.colors.textSecondary,
                     fontSize: 12,
                   ),
                 ),

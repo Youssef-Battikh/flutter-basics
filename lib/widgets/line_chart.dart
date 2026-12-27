@@ -44,6 +44,7 @@ class LineChart extends StatelessWidget {
           xLabels: xLabels,
           gridRows: gridRows,
           pixelRatio: MediaQuery.devicePixelRatioOf(context),
+          colors: context.colors,
         ),
       ),
     );
@@ -56,12 +57,14 @@ class _LineChartPainter extends CustomPainter {
     required this.xLabels,
     required this.gridRows,
     required this.pixelRatio,
+    required this.colors,
   });
 
   final List<ChartSeries> series;
   final List<String> xLabels;
   final int gridRows;
   final double pixelRatio;
+  final AppColors colors;
 
   // Space around the plot area, reserved for the labels.
   static const double _left = 40;
@@ -72,11 +75,6 @@ class _LineChartPainter extends CustomPainter {
   static const double _labelGap = 6;
   static const double _lineWidth = 2;
   static const double _dotRadius = 3.5;
-
-  static const TextStyle _labelStyle = TextStyle(
-    color: AppColors.textSecondary,
-    fontSize: 11,
-  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -103,7 +101,7 @@ class _LineChartPainter extends CustomPainter {
 
   void _drawGrid(Canvas canvas, Rect plot) {
     final paint = Paint()
-      ..color = AppColors.grid
+      ..color = colors.grid
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1 / pixelRatio;
 
@@ -177,7 +175,10 @@ class _LineChartPainter extends CustomPainter {
 
   TextPainter _layoutText(String text) {
     return TextPainter(
-      text: TextSpan(text: text, style: _labelStyle),
+      text: TextSpan(
+        text: text,
+        style: TextStyle(color: colors.textSecondary, fontSize: 11),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
   }
@@ -187,5 +188,6 @@ class _LineChartPainter extends CustomPainter {
       oldDelegate.series != series ||
       oldDelegate.xLabels != xLabels ||
       oldDelegate.gridRows != gridRows ||
-      oldDelegate.pixelRatio != pixelRatio;
+      oldDelegate.pixelRatio != pixelRatio ||
+      oldDelegate.colors != colors;
 }

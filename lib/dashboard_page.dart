@@ -19,6 +19,7 @@ import 'widgets/logout_button.dart';
 import 'widgets/server_detail.dart';
 import 'widgets/server_tile.dart';
 import 'widgets/status_indicator.dart';
+import 'widgets/theme_toggle_button.dart';
 import 'widgets/usage_graph.dart';
 
 /// Dashboard shell. Structure is built only with Row, Column, Expanded and Stack.
@@ -66,7 +67,7 @@ class DashboardPage extends ConsumerWidget {
         if (!didPop) context.go(AppRoutes.home);
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.colors.background,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
@@ -88,7 +89,10 @@ class DashboardPage extends ConsumerWidget {
                 ],
                 Expanded(
                   child: data.isEmpty
-                      ? _NoData(source: dashboard.source, error: dashboard.error)
+                      ? _NoData(
+                          source: dashboard.source,
+                          error: dashboard.error,
+                        )
                       : LayoutBuilder(
                           builder: (context, constraints) {
                             if (constraints.maxWidth >= AppBreakpoints.tablet) {
@@ -140,15 +144,19 @@ class _Header extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
           ],
-          const Expanded(
-            child: Text(
-              'Server Dashboard',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
+          Expanded(
+            // Shrinks the title instead of cutting it on narrow phones.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Server Dashboard',
+                maxLines: 1,
+                style: TextStyle(
+                  color: context.colors.textPrimary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -156,12 +164,10 @@ class _Header extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
-            ),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 14),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
+          const ThemeToggleButton(),
           const LogoutButton(),
         ],
       ),
@@ -192,22 +198,22 @@ class _NoData extends StatelessWidget {
               width: 32,
               height: 32,
               child: connecting
-                  ? const CircularProgressIndicator(
+                  ? CircularProgressIndicator(
                       strokeWidth: 3,
-                      color: AppColors.accent,
+                      color: context.colors.accent,
                     )
-                  : const Icon(
+                  : Icon(
                       Icons.cloud_off,
                       size: 32,
-                      color: AppColors.critical,
+                      color: context.colors.critical,
                     ),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
               connecting ? 'Connecting to the server...' : 'No data available',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.colors.textPrimary,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -219,8 +225,8 @@ class _NoData extends StatelessWidget {
                 'No data is saved on this device yet. '
                 'Retrying every $usageIntervalSeconds s.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.colors.textSecondary,
                   fontSize: 14,
                 ),
               ),

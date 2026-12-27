@@ -17,12 +17,12 @@ class UsageGraph extends StatelessWidget {
     final series = [
       ChartSeries(
         label: 'CPU',
-        color: AppColors.cpu,
+        color: context.colors.cpu,
         values: [for (final sample in samples) sample.cpu],
       ),
       ChartSeries(
         label: 'GPU',
-        color: AppColors.gpu,
+        color: context.colors.gpu,
         values: [for (final sample in samples) sample.gpu],
       ),
     ];

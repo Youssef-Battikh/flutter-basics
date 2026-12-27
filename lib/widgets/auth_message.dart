@@ -13,13 +13,13 @@ class AuthMessage extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.error_outline, size: 18, color: AppColors.critical),
+        Icon(Icons.error_outline, size: 18, color: context.colors.critical),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              color: AppColors.critical,
+            style: TextStyle(
+              color: context.colors.critical,
               fontSize: 14,
               height: 18 / 14,
             ),

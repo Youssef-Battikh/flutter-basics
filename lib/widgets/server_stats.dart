@@ -26,21 +26,21 @@ class ServerStats extends StatelessWidget {
         child: _Stat(
           label: 'Status',
           value: _statusText(server.status),
-          color: server.status.color,
+          color: server.status.colorOf(context.colors),
         ),
       ),
       Expanded(
         child: _Stat(
           label: 'CPU',
           value: _percent(server.cpu),
-          color: AppColors.cpu,
+          color: context.colors.cpu,
         ),
       ),
       Expanded(
         child: _Stat(
           label: 'GPU',
           value: _percent(server.gpu),
-          color: AppColors.gpu,
+          color: context.colors.gpu,
         ),
       ),
     ];
@@ -77,10 +77,7 @@ class _Stat extends StatelessWidget {
           Text(
             label,
             maxLines: 1,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: context.colors.textSecondary, fontSize: 12),
           ),
           const SizedBox(height: AppSpacing.xs),
           // Shrinks the value instead of cutting it on narrow phones.

@@ -25,7 +25,7 @@ class HeaderIconButton extends StatelessWidget {
         tooltip: tooltip,
         padding: EdgeInsets.zero,
         onPressed: onPressed,
-        icon: Icon(icon, size: 20, color: AppColors.textSecondary),
+        icon: Icon(icon, size: 20, color: context.colors.textSecondary),
       ),
     );
   }

@@ -95,7 +95,7 @@ class _PinPageState extends ConsumerState<PinPage> {
               child: TextButton(
                 onPressed: auth.isBusy ? null : _cancel,
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.textSecondary,
+                  foregroundColor: context.colors.textSecondary,
                 ),
                 child: Text(
                   auth.isRegistering ? 'Back to setup key' : 'Back to sign in',

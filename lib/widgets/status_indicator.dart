@@ -5,14 +5,14 @@ import '../theme.dart';
 enum StatusLevel { ok, warning, critical }
 
 extension StatusLevelColor on StatusLevel {
-  Color get color {
+  Color colorOf(AppColors colors) {
     switch (this) {
       case StatusLevel.ok:
-        return AppColors.ok;
+        return colors.ok;
       case StatusLevel.warning:
-        return AppColors.warning;
+        return colors.warning;
       case StatusLevel.critical:
-        return AppColors.critical;
+        return colors.critical;
     }
   }
 }
@@ -40,7 +40,7 @@ class StatusIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size.square(size),
-      painter: _StatusPainter(level.color),
+      painter: _StatusPainter(level.colorOf(context.colors)),
     );
   }
 }

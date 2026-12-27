@@ -1,28 +1,104 @@
 import 'package:material_ui/material_ui.dart';
 
-/// All colors used by the dashboard live here.
-class AppColors {
-  static const Color background = Color(0xFF0F1419);
-  static const Color surface = Color(0xFF1A212B);
-  static const Color border = Color(0xFF2A3340);
-  static const Color textPrimary = Color(0xFFE6EAF0);
-  static const Color textSecondary = Color(0xFF8B95A5);
-  static const Color ok = Color(0xFF3FB950);
-  static const Color warning = Color(0xFFD29922);
-  static const Color critical = Color(0xFFF85149);
+/// All colors used by the app live here, once for dark and once for light.
+/// The palette travels with the Flutter theme: widgets read `context.colors`
+/// and are rebuilt when the theme changes.
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
+    required this.background,
+    required this.surface,
+    required this.border,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.ok,
+    required this.warning,
+    required this.critical,
+    required this.cpu,
+    required this.gpu,
+    required this.grid,
+    required this.accent,
+    required this.onAccent,
+  });
+
+  final Color background;
+  final Color surface;
+  final Color border;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color ok;
+  final Color warning;
+  final Color critical;
 
   // Chart colors. Kept apart from ok / warning / critical so a line is never
   // mistaken for a status.
-  static const Color cpu = Color(0xFF58A6FF);
-  static const Color gpu = Color(0xFFD2A8FF);
-  static const Color grid = Color(0xFF242D3A);
+  final Color cpu;
+  final Color gpu;
+  final Color grid;
 
-  // Accent of the login / PIN screens: primary button, focus, card bar.
-  static const Color accent = Color(0xFF58A6FF);
-  static const Color onAccent = Color(0xFF0F1419);
+  // Primary button, focus, card bar of the sign-in screens.
+  final Color accent;
+  final Color onAccent;
 
-  // A QR code must stay dark on white to be scanned.
+  // A QR code must stay dark on white to be scanned, in both themes.
   static const Color qrBackground = Color(0xFFFFFFFF);
+
+  static const AppColors dark = AppColors(
+    background: Color(0xFF0F1419),
+    surface: Color(0xFF1A212B),
+    border: Color(0xFF2A3340),
+    textPrimary: Color(0xFFE6EAF0),
+    textSecondary: Color(0xFF8B95A5),
+    ok: Color(0xFF3FB950),
+    warning: Color(0xFFD29922),
+    critical: Color(0xFFF85149),
+    cpu: Color(0xFF58A6FF),
+    gpu: Color(0xFFD2A8FF),
+    grid: Color(0xFF242D3A),
+    accent: Color(0xFF58A6FF),
+    onAccent: Color(0xFF0F1419),
+  );
+
+  static const AppColors light = AppColors(
+    background: Color(0xFFF3F5F8),
+    surface: Color(0xFFFFFFFF),
+    border: Color(0xFFD0D7E2),
+    textPrimary: Color(0xFF1A212B),
+    textSecondary: Color(0xFF586273),
+    ok: Color(0xFF1A7F37),
+    warning: Color(0xFF9A6700),
+    critical: Color(0xFFCF222E),
+    cpu: Color(0xFF0969DA),
+    gpu: Color(0xFF8250DF),
+    grid: Color(0xFFE4E9F0),
+    accent: Color(0xFF0969DA),
+    onAccent: Color(0xFFFFFFFF),
+  );
+
+  // Required by ThemeExtension. The two palettes are fixed, so there is
+  // nothing to copy and nothing to blend.
+  @override
+  AppColors copyWith() => this;
+
+  @override
+  AppColors lerp(AppColors? other, double t) =>
+      other == null || t < 0.5 ? this : other;
+}
+
+extension AppColorsContext on BuildContext {
+  AppColors get colors => Theme.of(this).extension<AppColors>()!;
+}
+
+ThemeData appTheme(Brightness brightness) {
+  final colors = brightness == Brightness.dark
+      ? AppColors.dark
+      : AppColors.light;
+
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    scaffoldBackgroundColor: colors.background,
+    extensions: [colors],
+  );
 }
 
 /// Spacing scale. Use these everywhere so the layout stays consistent.
