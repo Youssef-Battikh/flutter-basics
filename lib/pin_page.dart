@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show Clipboard;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,16 +26,43 @@ class PinPage extends ConsumerStatefulWidget {
 class _PinPageState extends ConsumerState<PinPage> {
   String _pin = '';
 
+  /// Set when the clipboard held something else than a code.
+  String? _pasteError;
+
   bool get _isBusy => ref.read(authProvider).isBusy;
 
   void _addDigit(String digit) {
     if (_isBusy || _pin.length >= AuthService.pinLength) return;
-    setState(() => _pin += digit);
+    setState(() {
+      _pin += digit;
+      _pasteError = null;
+    });
   }
 
   void _removeDigit() {
     if (_isBusy || _pin.isEmpty) return;
-    setState(() => _pin = _pin.substring(0, _pin.length - 1));
+    setState(() {
+      _pin = _pin.substring(0, _pin.length - 1);
+      _pasteError = null;
+    });
+  }
+
+  /// Fills the boxes with the code copied from Google Authenticator.
+  Future<void> _paste() async {
+    if (_isBusy) return;
+    final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
+    if (!mounted || _isBusy) return;
+
+    // The code may be copied with a space in the middle ("123 456").
+    final code = (clipboard?.text ?? '').replaceAll(RegExp(r'\s'), '');
+    final isCode = RegExp('^[0-9]{${AuthService.pinLength}}\$').hasMatch(code);
+
+    setState(() {
+      if (isCode) _pin = code;
+      _pasteError = isCode
+          ? null
+          : 'Copy the ${AuthService.pinLength}-digit code first.';
+    });
   }
 
   Future<void> _confirm() async {
@@ -49,7 +77,7 @@ class _PinPageState extends ConsumerState<PinPage> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
-    final error = auth.error;
+    final error = _pasteError ?? auth.error;
 
     // /pin is reached by a redirect, so it is the only page in the stack: the
     // Android back button would close the app. Catch it and go back to the
@@ -68,10 +96,27 @@ class _PinPageState extends ConsumerState<PinPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PinDisplay(
-              length: AuthService.pinLength,
-              filled: _pin.length,
-              hasError: error != null && _pin.isEmpty,
+            // A long press on the boxes pastes too.
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onLongPress: _paste,
+              child: PinDisplay(
+                length: AuthService.pinLength,
+                filled: _pin.length,
+                hasError: error != null && _pin.isEmpty,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              height: 48,
+              child: TextButton.icon(
+                onPressed: auth.isBusy ? null : _paste,
+                style: TextButton.styleFrom(
+                  foregroundColor: context.colors.accent,
+                ),
+                icon: const Icon(Icons.content_paste, size: 18),
+                label: const Text('Paste code'),
+              ),
             ),
             if (error != null) ...[
               const SizedBox(height: AppSpacing.md),
