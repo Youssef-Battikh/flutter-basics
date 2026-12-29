@@ -45,9 +45,8 @@ class WeatherCard extends ConsumerWidget {
             _ => [Text('Loading weather...', style: secondary)],
           },
           const SizedBox(height: AppSpacing.md),
-          // Open-Meteo's licence asks for the source to be named.
           Text(
-            'Tap to change city · Data: Open-Meteo',
+            'Tap to change city',
             style: TextStyle(color: colors.textSecondary, fontSize: 11),
           ),
         ],
@@ -108,7 +107,10 @@ class _CityLine extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
-            '${city.name}, ${city.country}',
+            [
+              city.name,
+              city.country,
+            ].where((part) => part.isNotEmpty).join(', '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(

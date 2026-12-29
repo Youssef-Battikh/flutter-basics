@@ -42,4 +42,24 @@ class WeatherApi {
     if (data == null) throw const FormatException('Empty weather response');
     return Weather.fromJson(data);
   }
+
+  /// Cities of the world matching [query] (Open-Meteo's geocoding service).
+  Future<List<City>> searchCities(String query) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      'https://geocoding-api.open-meteo.com/v1/search',
+      queryParameters: {'name': query, 'count': 30, 'language': 'en'},
+    );
+    return citiesFromSearch(response.data);
+  }
+}
+
+/// Keeps the populated places (feature codes `PPL...`), not mountains or
+/// airports. The answer has no `results` at all when nothing matches.
+List<City> citiesFromSearch(Map<String, dynamic>? json) {
+  final results = json?['results'] as List<dynamic>? ?? const [];
+  return [
+    for (final result in results.cast<Map<String, dynamic>>())
+      if ((result['feature_code'] as String? ?? '').startsWith('PPL'))
+        City.fromJson(result),
+  ];
 }
