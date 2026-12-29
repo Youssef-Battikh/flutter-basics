@@ -21,6 +21,7 @@ import 'widgets/server_tile.dart';
 import 'widgets/status_indicator.dart';
 import 'widgets/theme_toggle_button.dart';
 import 'widgets/usage_graph.dart';
+import 'widgets/weather_bar.dart';
 
 /// Dashboard shell. Structure is built only with Row, Column, Expanded and Stack.
 ///
@@ -80,6 +81,11 @@ class DashboardPage extends ConsumerWidget {
                       : () => context.go(AppRoutes.home),
                 ),
                 const SizedBox(height: AppSpacing.md),
+                // Hidden on a server detail, which needs the height.
+                if (selected == null) ...[
+                  const WeatherBar(),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 if (dashboard.isLocal) ...[
                   LocalDataBanner(
                     savedAt: dashboard.savedAt,

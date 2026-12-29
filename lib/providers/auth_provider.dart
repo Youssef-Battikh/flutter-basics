@@ -45,8 +45,9 @@ class AuthNotifier extends Notifier<AuthState> {
               error: 'Authenticator key lost. Clear the app data and register.',
             )
           : AuthState(status: AuthStatus.awaitingPin, username: username);
-    } catch (e) {
-      state = AuthState(error: 'Sign in failed: $e');
+    } catch (_) {
+      // The error itself is not shown: it could contain what was typed.
+      state = const AuthState(error: 'Sign in failed. Please try again.');
     }
   }
 
@@ -77,8 +78,8 @@ class AuthNotifier extends Notifier<AuthState> {
         username: username,
         setupKey: _secret,
       );
-    } catch (e) {
-      state = AuthState(error: 'Registration failed: $e');
+    } catch (_) {
+      state = const AuthState(error: 'Registration failed. Please try again.');
     }
   }
 
@@ -137,12 +138,13 @@ class AuthNotifier extends Notifier<AuthState> {
       );
       try {
         await _service.createAccount(username, passwordHash, secret);
-      } catch (e) {
+      } catch (_) {
+        // A database error quotes the query, password hash included.
         state = AuthState(
           status: AuthStatus.awaitingPin,
           username: username,
           setupKey: before.setupKey,
-          error: 'The account could not be saved: $e',
+          error: 'The account could not be saved.',
         );
         return false;
       }
