@@ -200,7 +200,7 @@ class _NoData extends StatelessWidget {
               child: connecting
                   ? CircularProgressIndicator(
                       strokeWidth: 3,
-                      color: context.colors.accent,
+                      color: context.colors.highlight,
                     )
                   : Icon(
                       Icons.cloud_off,

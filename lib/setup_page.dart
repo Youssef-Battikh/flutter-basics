@@ -80,7 +80,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               child: TextButton(
                 onPressed: () => _copy(key),
                 style: TextButton.styleFrom(
-                  foregroundColor: context.colors.accent,
+                  foregroundColor: context.colors.highlight,
                 ),
                 child: Text(_copied ? 'Key copied' : 'Copy key'),
               ),

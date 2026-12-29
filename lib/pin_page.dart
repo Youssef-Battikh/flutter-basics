@@ -112,7 +112,7 @@ class _PinPageState extends ConsumerState<PinPage> {
               child: TextButton.icon(
                 onPressed: auth.isBusy ? null : _paste,
                 style: TextButton.styleFrom(
-                  foregroundColor: context.colors.accent,
+                  foregroundColor: context.colors.highlight,
                 ),
                 icon: const Icon(Icons.content_paste, size: 18),
                 label: const Text('Paste code'),

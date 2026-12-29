@@ -50,7 +50,7 @@ class AuthTextField extends StatelessWidget {
           enableSuggestions: !obscureText,
           textInputAction: textInputAction,
           onSubmitted: onSubmitted,
-          cursorColor: context.colors.accent,
+          cursorColor: context.colors.highlight,
           // Line height 20 + vertical padding 2 x 14 = exactly 48 px.
           style: TextStyle(
             color: context.colors.textPrimary,
@@ -66,7 +66,7 @@ class AuthTextField extends StatelessWidget {
             ),
             enabledBorder: border(context.colors.border),
             disabledBorder: border(context.colors.border),
-            focusedBorder: border(context.colors.accent),
+            focusedBorder: border(context.colors.highlight),
           ),
         ),
       ],

@@ -58,7 +58,7 @@ class _PinBox extends StatelessWidget {
     final borderColor = hasError
         ? context.colors.critical
         : isNext
-        ? context.colors.accent
+        ? context.colors.highlight
         : context.colors.border;
 
     return Container(

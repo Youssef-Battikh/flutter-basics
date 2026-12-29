@@ -21,6 +21,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.grid,
     required this.accent,
     required this.onAccent,
+    required this.highlight,
   });
 
   final Color background;
@@ -45,9 +46,13 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color gpu;
   final Color grid;
 
-  // Primary button, focus, card bar of the sign-in screens.
+  // Primary button and card bar of the sign-in screens.
   final Color accent;
   final Color onAccent;
+
+  /// Gold for text links, focus outlines and spinners. Darker than [accent]
+  /// in light mode, where the bright gold is too faint on cream.
+  final Color highlight;
 
   // A QR code must stay dark on white to be scanned, in both themes.
   static const Color qrBackground = Color(0xFFFFFFFF);
@@ -69,13 +74,14 @@ class AppColors extends ThemeExtension<AppColors> {
     grid: Color(0xFF53555F),
     accent: Color(0xFFE5A93C),
     onAccent: Color(0xFF1F2024),
+    highlight: Color(0xFFE5A93C),
   );
 
   static const AppColors light = AppColors(
     background: Color(0xFFFFFDD0),
     surface: Color(0xFFFFFFF0),
-    border: Color(0xFFFFFEE3),
-    divider: Color(0xFFE3DFB4),
+    border: Color(0xFFD6D19C),
+    divider: Color(0xFFDDD8A8),
     textPrimary: Color(0xFF4C4D50),
     textSecondary: Color(0xFF41424C),
     inactive: Color(0xFF41424C),
@@ -84,11 +90,12 @@ class AppColors extends ThemeExtension<AppColors> {
     // Darker than the accent, so warning text stays readable on cream.
     warning: Color(0xFF946200),
     critical: Color(0xFFE5553C),
-    cpu: Color(0xFFE5A93C),
+    cpu: Color(0xFFB57A0A),
     gpu: Color(0xFF0F766E),
-    grid: Color(0xFFECE9C4),
+    grid: Color(0xFFE6E2B8),
     accent: Color(0xFFE5A93C),
-    onAccent: Color(0xFFFFFDD0),
+    onAccent: Color(0xFF1F2024),
+    highlight: Color(0xFF8A5F00),
   );
 
   // Required by ThemeExtension. The two palettes are fixed, so there is
@@ -119,8 +126,8 @@ ThemeData appTheme(Brightness brightness) {
           seedColor: colors.accent,
           brightness: brightness,
         ).copyWith(
-          primary: colors.accent,
-          onPrimary: colors.onAccent,
+          primary: colors.highlight,
+          onPrimary: colors.background,
           surface: colors.surface,
           onSurface: colors.textPrimary,
           error: colors.critical,
