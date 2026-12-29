@@ -26,7 +26,8 @@ class AuthService {
 
   static String _secretKey(String username) => 'totp_secret_$username';
 
-  Future<bool> hasAccount() => AuthDatabase.instance.hasUsers();
+  Future<bool> userExists(String username) async =>
+      await AuthDatabase.instance.passwordHash(username) != null;
 
   // bcrypt is slow on purpose: compute() runs it outside the UI thread.
   Future<String> hashPassword(String password) => compute(_hash, password);
@@ -41,12 +42,15 @@ class AuthService {
       _storage.read(key: _secretKey(username));
 
   /// Saves a new account. The key is written first, so a user in the database
-  /// always has one.
+  /// always has one. An existing user's key is never overwritten.
   Future<void> createAccount(
     String username,
     String passwordHash,
     String secret,
   ) async {
+    if (await userExists(username)) {
+      throw StateError('That username is already taken.');
+    }
     await _storage.write(key: _secretKey(username), value: secret);
     await AuthDatabase.instance.insertUser(username, passwordHash);
   }

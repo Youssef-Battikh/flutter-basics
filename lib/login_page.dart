@@ -47,11 +47,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final error = auth.error;
-    final noAccount = ref.watch(hasAccountProvider).value == false;
 
     return AuthShell(
       title: 'Sign in',
-      subtitle: 'Enter your administrator credentials.',
+      subtitle: 'Enter your username and password.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -80,19 +79,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             isBusy: auth.isBusy,
             onPressed: _submit,
           ),
-          if (noAccount) ...[
-            const SizedBox(height: AppSpacing.sm),
-            SizedBox(
-              height: 48,
-              child: TextButton(
-                onPressed: auth.isBusy ? null : _openRegistration,
-                style: TextButton.styleFrom(
-                  foregroundColor: context.colors.textSecondary,
-                ),
-                child: const Text('Create the administrator account'),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            height: 48,
+            child: TextButton(
+              onPressed: auth.isBusy ? null : _openRegistration,
+              style: TextButton.styleFrom(
+                foregroundColor: context.colors.textSecondary,
               ),
+              child: const Text('Create an account'),
             ),
-          ],
+          ),
         ],
       ),
     );

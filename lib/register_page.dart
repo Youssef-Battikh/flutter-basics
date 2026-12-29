@@ -10,7 +10,7 @@ import 'widgets/auth_message.dart';
 import 'widgets/auth_shell.dart';
 import 'widgets/auth_text_field.dart';
 
-/// Creates the administrator account (only offered while there is none).
+/// Creates a new account. Usernames must be unique.
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
 
@@ -55,7 +55,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       },
       child: AuthShell(
         title: 'Create account',
-        subtitle: 'This will be the administrator of this device.',
+        subtitle: 'Choose a username and a password.',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

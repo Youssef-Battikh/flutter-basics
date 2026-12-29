@@ -11,12 +11,6 @@ final authProvider = NotifierProvider<AuthNotifier, AuthState>(
   AuthNotifier.new,
 );
 
-/// Whether an account exists. Registration is only offered when none does,
-/// otherwise anyone holding the phone could create one and get in.
-final hasAccountProvider = FutureProvider<bool>(
-  (ref) => const AuthService().hasAccount(),
-);
-
 /// Owns every transition of the sign-in tunnel:
 ///
 ///   sign in:   signedOut --login--> awaitingPin --verifyPin--> authenticated
@@ -72,8 +66,8 @@ class AuthNotifier extends Notifier<AuthState> {
 
     state = const AuthState(isBusy: true);
     try {
-      if (await _service.hasAccount()) {
-        state = const AuthState(error: 'An account already exists.');
+      if (await _service.userExists(username)) {
+        state = const AuthState(error: 'That username is already taken.');
         return;
       }
       _newPasswordHash = await _service.hashPassword(password);
@@ -153,7 +147,6 @@ class AuthNotifier extends Notifier<AuthState> {
         return false;
       }
       _newPasswordHash = null;
-      ref.invalidate(hasAccountProvider);
     }
 
     _secret = null;

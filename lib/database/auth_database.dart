@@ -31,12 +31,6 @@ class AuthDatabase {
     );
   }
 
-  Future<bool> hasUsers() async {
-    final db = await _open();
-    final rows = await db.query('users', columns: ['username'], limit: 1);
-    return rows.isNotEmpty;
-  }
-
   /// The stored hash of [username], or null if there is no such user.
   Future<String?> passwordHash(String username) async {
     final db = await _open();

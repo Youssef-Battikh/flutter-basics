@@ -8,6 +8,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.background,
     required this.surface,
     required this.border,
+    required this.divider,
+    required this.inactive,
+    required this.onInactive,
     required this.textPrimary,
     required this.textSecondary,
     required this.ok,
@@ -23,6 +26,13 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color background;
   final Color surface;
   final Color border;
+
+  /// Separator lines and the empty part of the usage bars.
+  final Color divider;
+
+  /// Background and label of a disabled button.
+  final Color inactive;
+  final Color onInactive;
   final Color textPrimary;
   final Color textSecondary;
   final Color ok;
@@ -43,35 +53,42 @@ class AppColors extends ThemeExtension<AppColors> {
   static const Color qrBackground = Color(0xFFFFFFFF);
 
   static const AppColors dark = AppColors(
-    background: Color(0xFF0F1419),
-    surface: Color(0xFF1A212B),
-    border: Color(0xFF2A3340),
-    textPrimary: Color(0xFFE6EAF0),
-    textSecondary: Color(0xFF8B95A5),
-    ok: Color(0xFF3FB950),
-    warning: Color(0xFFD29922),
-    critical: Color(0xFFF85149),
-    cpu: Color(0xFF58A6FF),
-    gpu: Color(0xFFD2A8FF),
-    grid: Color(0xFF242D3A),
-    accent: Color(0xFF58A6FF),
-    onAccent: Color(0xFF0F1419),
+    background: Color(0xFF1F2024),
+    surface: Color(0xFF41424C),
+    border: Color(0xFF4C4D50),
+    divider: Color(0xFF5C5E68),
+    textPrimary: Color(0xFFFFFDD0),
+    textSecondary: Color(0xFFFFFFF0),
+    inactive: Color(0xFFFFFFF0),
+    onInactive: Color(0xFF1F2024),
+    ok: Color(0xFF7FBF6A),
+    warning: Color(0xFFE5A93C),
+    critical: Color(0xFFE5553C),
+    cpu: Color(0xFFE5A93C),
+    gpu: Color(0xFF5FC9C0),
+    grid: Color(0xFF53555F),
+    accent: Color(0xFFE5A93C),
+    onAccent: Color(0xFF1F2024),
   );
 
   static const AppColors light = AppColors(
-    background: Color(0xFFF3F5F8),
-    surface: Color(0xFFFFFFFF),
-    border: Color(0xFFD0D7E2),
-    textPrimary: Color(0xFF1A212B),
-    textSecondary: Color(0xFF586273),
-    ok: Color(0xFF1A7F37),
-    warning: Color(0xFF9A6700),
-    critical: Color(0xFFCF222E),
-    cpu: Color(0xFF0969DA),
-    gpu: Color(0xFF8250DF),
-    grid: Color(0xFFE4E9F0),
-    accent: Color(0xFF0969DA),
-    onAccent: Color(0xFFFFFFFF),
+    background: Color(0xFFFFFDD0),
+    surface: Color(0xFFFFFFF0),
+    border: Color(0xFFFFFEE3),
+    divider: Color(0xFFE3DFB4),
+    textPrimary: Color(0xFF4C4D50),
+    textSecondary: Color(0xFF41424C),
+    inactive: Color(0xFF41424C),
+    onInactive: Color(0xFFFFFEE3),
+    ok: Color(0xFF3F7D3A),
+    // Darker than the accent, so warning text stays readable on cream.
+    warning: Color(0xFF946200),
+    critical: Color(0xFFE5553C),
+    cpu: Color(0xFFE5A93C),
+    gpu: Color(0xFF0F766E),
+    grid: Color(0xFFECE9C4),
+    accent: Color(0xFFE5A93C),
+    onAccent: Color(0xFFFFFDD0),
   );
 
   // Required by ThemeExtension. The two palettes are fixed, so there is
@@ -97,6 +114,17 @@ ThemeData appTheme(Brightness brightness) {
     useMaterial3: true,
     brightness: brightness,
     scaffoldBackgroundColor: colors.background,
+    colorScheme:
+        ColorScheme.fromSeed(
+          seedColor: colors.accent,
+          brightness: brightness,
+        ).copyWith(
+          primary: colors.accent,
+          onPrimary: colors.onAccent,
+          surface: colors.surface,
+          onSurface: colors.textPrimary,
+          error: colors.critical,
+        ),
     extensions: [colors],
   );
 }
