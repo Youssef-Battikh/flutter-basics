@@ -1,15 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/city.dart';
 import '../models/weather.dart';
 import 'logging_interceptor.dart';
-
-/// The place the weather is shown for. Change these three values to move it.
-class WeatherPlace {
-  static const String name = 'Berlin';
-  static const double latitude = 52.52;
-  static const double longitude = 13.41;
-}
 
 /// Open-Meteo: a public weather API, free for non-commercial use, without key
 /// or token. It has its own Dio client because the address and the timeout
@@ -33,13 +27,15 @@ class WeatherApi {
   final Dio _dio;
 
   /// `GET /v1/forecast`, current values only.
-  Future<Weather> fetchCurrent() async {
+  Future<Weather> fetchCurrent(City city) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/v1/forecast',
       queryParameters: {
-        'latitude': WeatherPlace.latitude,
-        'longitude': WeatherPlace.longitude,
-        'current': 'temperature_2m,weather_code,wind_speed_10m',
+        'latitude': city.latitude,
+        'longitude': city.longitude,
+        'current':
+            'temperature_2m,apparent_temperature,relative_humidity_2m,'
+            'weather_code,wind_speed_10m',
       },
     );
     final data = response.data;

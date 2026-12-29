@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import 'app_routes.dart';
 import 'dashboard_page.dart';
+import 'home_page.dart';
 import 'login_page.dart';
 import 'models/auth_state.dart';
+import 'performance_page.dart';
 import 'pin_page.dart';
 import 'providers/auth_provider.dart';
 import 'register_page.dart';
@@ -28,10 +30,18 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) =>
         _guard(ref.read(authProvider).status, state.matchedLocation),
     routes: [
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const HomePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.performance,
+        builder: (context, state) => const PerformancePage(),
+      ),
       // The dashboard and the server pages are the same screen: no page
       // transition, so selecting a server on a tablet does not slide the page.
       GoRoute(
-        path: AppRoutes.home,
+        path: AppRoutes.servers,
         pageBuilder: (context, state) =>
             const NoTransitionPage<void>(child: DashboardPage()),
       ),

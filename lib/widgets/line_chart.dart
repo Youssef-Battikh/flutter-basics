@@ -29,11 +29,15 @@ class LineChart extends StatelessWidget {
     required this.series,
     required this.xLabels,
     this.gridRows = 4,
+    this.yLabel,
   });
 
   final List<ChartSeries> series;
   final List<String> xLabels;
   final int gridRows;
+
+  /// Text of the scale for a height from 0.0 to 1.0. Percent when null.
+  final String Function(double fraction)? yLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,7 @@ class LineChart extends StatelessWidget {
           series: series,
           xLabels: xLabels,
           gridRows: gridRows,
+          yLabel: yLabel,
           pixelRatio: MediaQuery.devicePixelRatioOf(context),
           colors: context.colors,
         ),
@@ -56,6 +61,7 @@ class _LineChartPainter extends CustomPainter {
     required this.series,
     required this.xLabels,
     required this.gridRows,
+    required this.yLabel,
     required this.pixelRatio,
     required this.colors,
   });
@@ -63,6 +69,7 @@ class _LineChartPainter extends CustomPainter {
   final List<ChartSeries> series;
   final List<String> xLabels;
   final int gridRows;
+  final String Function(double fraction)? yLabel;
   final double pixelRatio;
   final AppColors colors;
 
@@ -120,7 +127,9 @@ class _LineChartPainter extends CustomPainter {
   void _drawYLabels(Canvas canvas, Rect plot) {
     for (var i = 0; i <= gridRows; i++) {
       final fraction = i / gridRows;
-      final label = _layoutText('${(fraction * 100).round()}%');
+      final label = _layoutText(
+        yLabel?.call(fraction) ?? '${(fraction * 100).round()}%',
+      );
       final y = plot.bottom - plot.height * fraction;
       label.paint(
         canvas,
@@ -188,6 +197,7 @@ class _LineChartPainter extends CustomPainter {
       oldDelegate.series != series ||
       oldDelegate.xLabels != xLabels ||
       oldDelegate.gridRows != gridRows ||
+      oldDelegate.yLabel != yLabel ||
       oldDelegate.pixelRatio != pixelRatio ||
       oldDelegate.colors != colors;
 }

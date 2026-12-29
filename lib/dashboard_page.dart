@@ -21,7 +21,6 @@ import 'widgets/server_tile.dart';
 import 'widgets/status_indicator.dart';
 import 'widgets/theme_toggle_button.dart';
 import 'widgets/usage_graph.dart';
-import 'widgets/weather_bar.dart';
 
 /// Dashboard shell. Structure is built only with Row, Column, Expanded and Stack.
 ///
@@ -37,8 +36,8 @@ import 'widgets/weather_bar.dart';
 /// instead of the cards.
 ///
 /// The data comes from [dashboardProvider]. The selected server comes from the
-/// route (`/servers/:name`), so the back button and the back arrow both just go
-/// to `/`.
+/// route (`/servers/:name`); the back button and the back arrow go from there
+/// to `/servers`, and from `/servers` to the home page.
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key, this.selectedServer});
 
@@ -56,16 +55,17 @@ class DashboardPage extends ConsumerWidget {
     // once the data is there, an unknown name goes back to the dashboard.
     if (name != null && selected == null && !data.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) context.go(AppRoutes.home);
+        if (context.mounted) context.go(AppRoutes.servers);
       });
     }
 
+    // Back goes one level up: server detail -> server list -> home.
+    final parent = selected == null ? AppRoutes.home : AppRoutes.servers;
+
     return PopScope(
-      // With a server open, the system back button closes it instead of
-      // leaving the app.
-      canPop: selected == null,
+      canPop: false,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) context.go(AppRoutes.home);
+        if (!didPop) context.go(parent);
       },
       child: Scaffold(
         backgroundColor: context.colors.background,
@@ -76,16 +76,9 @@ class DashboardPage extends ConsumerWidget {
               children: [
                 _Header(
                   source: dashboard.source,
-                  onBack: selected == null
-                      ? null
-                      : () => context.go(AppRoutes.home),
+                  onBack: () => context.go(parent),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                // Hidden on a server detail, which needs the height.
-                if (selected == null) ...[
-                  const WeatherBar(),
-                  const SizedBox(height: AppSpacing.md),
-                ],
                 if (dashboard.isLocal) ...[
                   LocalDataBanner(
                     savedAt: dashboard.savedAt,
@@ -121,16 +114,14 @@ class DashboardPage extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.source, this.onBack});
+  const _Header({required this.source, required this.onBack});
 
   final DataSource source;
 
-  /// Shows a back arrow before the title when not null.
-  final VoidCallback? onBack;
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
-    final onBack = this.onBack;
     final (level, label) = switch (source) {
       DataSource.live => (StatusLevel.ok, 'Live'),
       DataSource.connecting => (StatusLevel.warning, 'Connecting'),
@@ -142,14 +133,12 @@ class _Header extends StatelessWidget {
       height: 40,
       child: Row(
         children: [
-          if (onBack != null) ...[
-            HeaderIconButton(
-              icon: Icons.arrow_back,
-              tooltip: 'Back to dashboard',
-              onPressed: onBack,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-          ],
+          HeaderIconButton(
+            icon: Icons.arrow_back,
+            tooltip: 'Back',
+            onPressed: onBack,
+          ),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             // Shrinks the title instead of cutting it on narrow phones.
             child: FittedBox(
@@ -338,7 +327,7 @@ class _ServersCard extends StatelessWidget {
               // Tapping the selected server again closes its detail.
               onTap: () => context.go(
                 server.name == selectedName
-                    ? AppRoutes.home
+                    ? AppRoutes.servers
                     : AppRoutes.serverPath(server.name),
               ),
             ),
@@ -377,4 +366,4 @@ class _GraphsCard extends StatelessWidget {
       child: UsageGraph(samples: samples),
     );
   }
-}
+} 

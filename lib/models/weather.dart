@@ -2,23 +2,34 @@
 class Weather {
   const Weather({
     required this.temperature,
+    required this.feelsLike,
+    required this.humidity,
     required this.code,
     required this.windSpeed,
   });
 
-  /// `{"current": {"temperature_2m": 3.4, "weather_code": 61,
+  /// `{"current": {"temperature_2m": 18.4, "apparent_temperature": 17.1,
+  ///   "relative_humidity_2m": 63, "weather_code": 61,
   ///   "wind_speed_10m": 12.0}}`
   factory Weather.fromJson(Map<String, dynamic> json) {
     final current = json['current'] as Map<String, dynamic>;
+    double number(String key) => (current[key] as num).toDouble();
+
     return Weather(
-      temperature: (current['temperature_2m'] as num).toDouble(),
-      code: (current['weather_code'] as num).toInt(),
-      windSpeed: (current['wind_speed_10m'] as num).toDouble(),
+      temperature: number('temperature_2m'),
+      feelsLike: number('apparent_temperature'),
+      humidity: number('relative_humidity_2m').round(),
+      code: number('weather_code').round(),
+      windSpeed: number('wind_speed_10m'),
     );
   }
 
   /// In degrees Celsius.
   final double temperature;
+  final double feelsLike;
+
+  /// In percent.
+  final int humidity;
 
   /// WMO weather code.
   final int code;
