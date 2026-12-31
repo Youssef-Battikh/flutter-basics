@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed by release builds for the API and the weather. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="test_app"
+        android:label="Server Dashboard"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

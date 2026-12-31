@@ -9,8 +9,9 @@ import 'models/dashboard_state.dart';
 import 'models/server.dart';
 import 'models/usage_sample.dart';
 import 'providers/dashboard_provider.dart';
+import 'providers/dismissed_alerts_provider.dart';
 import 'theme.dart';
-import 'widgets/alert_tile.dart';
+import 'widgets/alert_list.dart';
 import 'widgets/dash_card.dart';
 import 'widgets/divided_list.dart';
 import 'widgets/header_icon_button.dart';
@@ -337,19 +338,24 @@ class _ServersCard extends StatelessWidget {
   }
 }
 
-class _AlertsCard extends StatelessWidget {
+class _AlertsCard extends ConsumerWidget {
   const _AlertsCard({required this.alerts});
 
   final List<Alert> alerts;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dismissed = ref.watch(dismissedAlertsProvider);
+
     return DashCard(
       title: 'Alerts',
-      status: worstOf(alerts.map((alert) => alert.severity)),
-      child: DividedList(
-        children: [for (final alert in alerts) AlertTile(alert: alert)],
+      // Swiped alerts no longer count for the card's color.
+      status: worstOf(
+        alerts
+            .where((alert) => !dismissed.contains(alertId(alert)))
+            .map((alert) => alert.severity),
       ),
+      child: AlertList(alerts: alerts, emptyText: 'No alerts'),
     );
   }
 }
@@ -366,4 +372,4 @@ class _GraphsCard extends StatelessWidget {
       child: UsageGraph(samples: samples),
     );
   }
-} 
+}

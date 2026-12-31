@@ -4,9 +4,8 @@ import '../models/alert.dart';
 import '../models/server.dart';
 import '../models/usage_sample.dart';
 import '../theme.dart';
-import 'alert_tile.dart';
+import 'alert_list.dart';
 import 'dash_card.dart';
-import 'divided_list.dart';
 import 'server_stats.dart';
 import 'usage_graph.dart';
 
@@ -76,13 +75,10 @@ class ServerDetail extends StatelessWidget {
             flex: 2,
             child: DashCard(
               title: 'Alerts',
-              child: alerts.isEmpty
-                  ? const _NoAlerts()
-                  : DividedList(
-                      children: [
-                        for (final alert in alerts) AlertTile(alert: alert),
-                      ],
-                    ),
+              child: AlertList(
+                alerts: alerts,
+                emptyText: 'No alerts for this server',
+              ),
             ),
           ),
         ],
@@ -111,20 +107,6 @@ class ServerDetail extends StatelessWidget {
     return DashCard(
       title: 'CPU / GPU',
       child: UsageGraph(samples: samples),
-    );
-  }
-}
-
-class _NoAlerts extends StatelessWidget {
-  const _NoAlerts();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        'No alerts for this server',
-        style: TextStyle(color: context.colors.textSecondary, fontSize: 14),
-      ),
     );
   }
 }

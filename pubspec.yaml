@@ -1,7 +1,7 @@
 name: test_app
 description: "Admin dashboard showing virtual server state, alerts and simulated CPU/GPU graphs."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.14.0
@@ -20,9 +20,11 @@ dependencies:
   crypto: ^3.0.6
   flutter_secure_storage: ^11.2.0
   qr_flutter: ^4.1.0
+  shared_preferences: ^2.5.6
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_lints: ^6.0.0
-
+  flutter_native_splash: 2.4.8
 flutter:
   uses-material-design: true

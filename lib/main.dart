@@ -3,15 +3,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'cache/dashboard_cache.dart';
+import 'providers/settings_provider.dart';
 import 'providers/theme_provider.dart';
 import 'router.dart';
 import 'theme.dart';
 
 Future<void> main() async {
-  // Opens the local cache (Hive) before the first screen needs it.
+  WidgetsFlutterBinding.ensureInitialized();
+  // Opens the offline cache (Hive) and the settings before the first screen.
   await DashboardCache.open();
-  await ThemeNotifier.open();
-  runApp(const ProviderScope(child: DashboardApp()));
+  final settings = await openSettings();
+
+  runApp(
+    ProviderScope(
+      overrides: [settingsProvider.overrideWithValue(settings)],
+      child: const DashboardApp(),
+    ),
+  );
 }
 
 class DashboardApp extends ConsumerWidget {

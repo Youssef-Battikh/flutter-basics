@@ -1,0 +1,12 @@
+# Splash screen. Generate with: dart run flutter_native_splash:create
+# It follows the phone's light / dark setting.
+flutter_native_splash:
+  color: "#FFFDD0"
+  color_dark: "#1F2024"
+  image: assets/icon/splash.png
+  android_12:
+    image: assets/icon/splash.png
+    color: "#FFFDD0"
+    color_dark: "#1F2024"
+  ios: false
+  web: false

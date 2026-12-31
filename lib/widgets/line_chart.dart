@@ -32,6 +32,12 @@ class LineChart extends StatelessWidget {
     this.yLabel,
   });
 
+  /// Space around the plot area, reserved for the labels.
+  static const double plotLeft = 40;
+  static const double plotTop = 8;
+  static const double plotRight = 8;
+  static const double plotBottom = 24;
+
   final List<ChartSeries> series;
   final List<String> xLabels;
   final int gridRows;
@@ -73,12 +79,6 @@ class _LineChartPainter extends CustomPainter {
   final double pixelRatio;
   final AppColors colors;
 
-  // Space around the plot area, reserved for the labels.
-  static const double _left = 40;
-  static const double _top = 8;
-  static const double _right = 8;
-  static const double _bottom = 24;
-
   static const double _labelGap = 6;
   static const double _lineWidth = 2;
   static const double _dotRadius = 3.5;
@@ -86,10 +86,10 @@ class _LineChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final plot = Rect.fromLTRB(
-      _left,
-      _top,
-      size.width - _right,
-      size.height - _bottom,
+      LineChart.plotLeft,
+      LineChart.plotTop,
+      size.width - LineChart.plotRight,
+      size.height - LineChart.plotBottom,
     );
     if (plot.width <= 0 || plot.height <= 0) return;
 

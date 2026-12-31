@@ -17,11 +17,6 @@ class AuthService {
   /// Wrong codes allowed before the user must start again.
   static const int maxPinAttempts = 3;
 
-  static const int minPasswordLength = 8;
-
-  /// bcrypt only reads the first 72 bytes of a password.
-  static const int maxPasswordBytes = 72;
-
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
   static String _secretKey(String username) => 'totp_secret_$username';

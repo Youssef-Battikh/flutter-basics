@@ -8,12 +8,20 @@ import 'theme_toggle_button.dart';
 /// Header of the home and performance pages:
 /// [back] title ......... [theme] [sign out]
 class PageHeader extends StatelessWidget {
-  const PageHeader({super.key, required this.title, this.onBack});
+  const PageHeader({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.actions = const [],
+  });
 
   final String title;
 
   /// Shows a back arrow before the title when not null.
   final VoidCallback? onBack;
+
+  /// Extra buttons before the theme button.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +51,7 @@ class PageHeader extends StatelessWidget {
               ),
             ),
           ),
+          ...actions,
           const ThemeToggleButton(),
           const LogoutButton(),
         ],

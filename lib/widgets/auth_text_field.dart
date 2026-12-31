@@ -12,6 +12,7 @@ class AuthTextField extends StatelessWidget {
     this.enabled = true,
     this.textInputAction,
     this.onSubmitted,
+    this.validator,
   });
 
   final String label;
@@ -20,6 +21,9 @@ class AuthTextField extends StatelessWidget {
   final bool enabled;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+
+  /// Run by the surrounding [Form]; returns the message to show, or null.
+  final FormFieldValidator<String>? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -42,14 +46,15 @@ class AuthTextField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        TextField(
+        TextFormField(
           controller: controller,
           enabled: enabled,
           obscureText: obscureText,
           autocorrect: false,
           enableSuggestions: !obscureText,
           textInputAction: textInputAction,
-          onSubmitted: onSubmitted,
+          onFieldSubmitted: onSubmitted,
+          validator: validator,
           cursorColor: context.colors.highlight,
           // Line height 20 + vertical padding 2 x 14 = exactly 48 px.
           style: TextStyle(
@@ -67,6 +72,9 @@ class AuthTextField extends StatelessWidget {
             enabledBorder: border(context.colors.border),
             disabledBorder: border(context.colors.border),
             focusedBorder: border(context.colors.highlight),
+            errorBorder: border(context.colors.critical),
+            focusedErrorBorder: border(context.colors.critical),
+            errorStyle: TextStyle(color: context.colors.critical),
           ),
         ),
       ],

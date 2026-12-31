@@ -10,19 +10,22 @@ import 'widgets/chart_legend.dart';
 import 'widgets/dash_card.dart';
 import 'widgets/line_chart.dart';
 import 'widgets/page_header.dart';
+import 'widgets/zoomable_chart.dart';
 
 /// Live graphs of this phone over the last minute.
 ///
-/// Phone: a scrolling Column of cards. Large screen: CPU and memory side by
-/// side above the network graph.
+/// Phone: the battery card above three tabs (CPU, Memory, Network). Large
+/// screen: CPU and memory side by side above the network graph.
 class PerformancePage extends ConsumerWidget {
   const PerformancePage({super.key});
 
   static const double batteryCardHeight = 128;
-  static const double graphCardHeight = 240;
 
-  /// Smallest height for which every card fits without scrolling.
+  /// Smallest height for which every card fits at once.
   static const double gridMinHeight = 560;
+
+  /// Below this height the battery card is left out to keep the graph usable.
+  static const double batteryMinHeight = 420;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,19 +119,38 @@ class _Cards extends StatelessWidget {
           );
         }
 
-        Widget sized(Widget card) =>
-            SizedBox(height: PerformancePage.graphCardHeight, child: card);
-
-        return SingleChildScrollView(
+        return DefaultTabController(
+          length: 3,
           child: Column(
             children: [
-              battery,
+              if (constraints.maxHeight >=
+                  PerformancePage.batteryMinHeight) ...[
+                battery,
+                gap,
+              ],
+              TabBar(
+                labelColor: context.colors.textPrimary,
+                unselectedLabelColor: context.colors.textSecondary,
+                indicatorColor: context.colors.highlight,
+                dividerColor: context.colors.divider,
+                tabs: const [
+                  Tab(text: 'CPU'),
+                  Tab(text: 'Memory'),
+                  Tab(text: 'Network'),
+                ],
+              ),
               gap,
-              sized(_cpuCard(context)),
-              gap,
-              sized(_memoryCard(context)),
-              gap,
-              sized(_networkCard(context)),
+              Expanded(
+                child: TabBarView(
+                  // Sideways finger movements belong to the chart.
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    _cpuCard(context),
+                    _memoryCard(context),
+                    _networkCard(context),
+                  ],
+                ),
+              ),
             ],
           ),
         );
@@ -302,8 +324,6 @@ class _GraphCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final span = (samples.length - 1) * PerformanceNotifier.interval.inSeconds;
-
     return DashCard(
       title: title,
       child: Padding(
@@ -317,9 +337,9 @@ class _GraphCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Expanded(
-              child: LineChart(
+              child: ZoomableChart(
                 series: series,
-                xLabels: ['-${span}s', '-${span ~/ 2}s', 'now'],
+                secondsPerSample: PerformanceNotifier.interval.inSeconds,
                 yLabel: yLabel,
               ),
             ),

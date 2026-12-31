@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../api/weather_api.dart';
 import '../models/city.dart';
 import '../providers/city_provider.dart';
-import '../providers/city_search_provider.dart';
 import '../theme.dart';
 
 /// Bottom sheet to choose a city: the two primary cities, or any city of the
@@ -43,7 +43,9 @@ class _CityPickerState extends ConsumerState<_CityPicker> {
   static const int _minLength = 2;
 
   Timer? _timer;
-  String _query = '';
+
+  /// The running or finished search; null while the text is too short.
+  Future<List<City>>? _search;
 
   @override
   void dispose() {
@@ -53,7 +55,17 @@ class _CityPickerState extends ConsumerState<_CityPicker> {
 
   void _onChanged(String text) {
     _timer?.cancel();
-    _timer = Timer(_delay, () => setState(() => _query = text.trim()));
+    _timer = Timer(_delay, () => _startSearch(text.trim()));
+  }
+
+  void _startSearch(String query) {
+    setState(() {
+      // ignore() avoids an "unhandled error" report before the FutureBuilder
+      // listens; the builder still receives the error.
+      _search = query.length < _minLength
+          ? null
+          : (ref.read(weatherApiProvider).searchCities(query)..ignore());
+    });
   }
 
   @override
@@ -94,20 +106,27 @@ class _CityPickerState extends ConsumerState<_CityPicker> {
   }
 
   Widget _results() {
-    if (_query.length < _minLength) {
-      return const _CityList(cities: primaryCities);
-    }
+    final search = _search;
+    if (search == null) return const _CityList(cities: primaryCities);
 
-    return switch (ref.watch(citySearchProvider(_query))) {
-      AsyncValue(:final value?) when value.isNotEmpty => _CityList(
-        cities: value,
-      ),
-      AsyncValue(hasValue: true) => const _Note('No city found.'),
-      AsyncValue(hasError: true) => const _Note(
-        'The search failed. Check the internet connection and type again.',
-      ),
-      _ => const _Note('Searching...'),
-    };
+    return FutureBuilder<List<City>>(
+      future: search,
+      builder: (context, snapshot) {
+        // While a new search runs, the snapshot still holds the old answer.
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const _Note('Searching...');
+        }
+        if (snapshot.hasError) {
+          return const _Note(
+            'The search failed. Check the internet connection and type again.',
+          );
+        }
+        final results = snapshot.data ?? const <City>[];
+        return results.isEmpty
+            ? const _Note('No city found.')
+            : _CityList(cities: results);
+      },
+    );
   }
 }
 

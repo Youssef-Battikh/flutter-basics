@@ -4,6 +4,7 @@ import '../models/usage_sample.dart';
 import '../theme.dart';
 import 'chart_legend.dart';
 import 'line_chart.dart';
+import 'zoomable_chart.dart';
 
 /// Body of the CPU / GPU card: the legend on top, the chart below it.
 /// Structure: Padding > Column [legend, Expanded chart].
@@ -27,8 +28,6 @@ class UsageGraph extends StatelessWidget {
       ),
     ];
 
-    final span = (samples.length - 1) * usageIntervalSeconds;
-
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
@@ -36,9 +35,9 @@ class UsageGraph extends StatelessWidget {
           ChartLegend(series: series),
           const SizedBox(height: AppSpacing.md),
           Expanded(
-            child: LineChart(
+            child: ZoomableChart(
               series: series,
-              xLabels: ['-${span}s', '-${span ~/ 2}s', 'now'],
+              secondsPerSample: usageIntervalSeconds,
             ),
           ),
         ],

@@ -1,10 +1,9 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth_service.dart';
 import '../models/auth_state.dart';
 import '../security/totp.dart';
+import '../security/validators.dart';
 
 /// The state of the connection. Widgets watch it, the router redirects on it.
 final authProvider = NotifierProvider<AuthNotifier, AuthState>(
@@ -59,7 +58,11 @@ class AuthNotifier extends Notifier<AuthState> {
   ) async {
     if (state.isBusy || state.status != AuthStatus.signedOut) return;
 
-    final problem = _formProblem(username, password, confirmation);
+    // Checked again here, whatever the form did.
+    final problem =
+        Validators.newUsername(username) ??
+        Validators.newPassword(password) ??
+        Validators.confirmation(confirmation, password);
     if (problem != null) {
       state = AuthState(error: problem);
       return;
@@ -81,19 +84,6 @@ class AuthNotifier extends Notifier<AuthState> {
     } catch (_) {
       state = const AuthState(error: 'Registration failed. Please try again.');
     }
-  }
-
-  String? _formProblem(String username, String password, String confirmation) {
-    if (username.isEmpty) return 'Choose a username.';
-    if (password.length < AuthService.minPasswordLength) {
-      return 'The password needs at least '
-          '${AuthService.minPasswordLength} characters.';
-    }
-    if (utf8.encode(password).length > AuthService.maxPasswordBytes) {
-      return 'The password is too long.';
-    }
-    if (password != confirmation) return 'The passwords do not match.';
-    return null;
   }
 
   /// The key was added to Google Authenticator: ask for a first code.
